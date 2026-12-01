@@ -33,7 +33,7 @@
     // needs no editing. The fragment is never sent to any server.
     const params = new URLSearchParams(location.hash.slice(1));
     const key = params.get("key");
-    const api = params.get("api") || "http://localhost:8000";
+    const api = params.get("api") || location.origin;
     const status = document.getElementById("status");
     const show = () => (document.getElementById("page").textContent = location.pathname);
     if (!key) {

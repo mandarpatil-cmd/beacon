@@ -1,0 +1,6 @@
+# Used instead of the root .dockerignore when building web/Dockerfile.
+*
+!web/
+!demo/
+web/node_modules
+web/dist
