@@ -22,6 +22,10 @@ jobs:
         with:
           enable-cache: true
 
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
       - name: Install dependencies (exactly as locked)
         run: uv sync --locked
 
@@ -34,5 +38,7 @@ jobs:
         run: uv run poe typecheck
       - name: Tests (integration tests start TimescaleDB via testcontainers)
         run: uv run poe test
+      - name: Tracker tests (Node, no dependencies)
+        run: uv run poe test-js
       - name: Dependency audit
         run: uv run poe audit
