@@ -1,0 +1,54 @@
+# `docker compose up --build` runs Beacon with no extra setup.
+# The defaults below are for local use only: override POSTGRES_PASSWORD before exposing anything.
+name: beacon
+
+services:
+  db:
+    # Pinned: the same tag is used by the integration tests (tests/conftest.py) and CI.
+    image: timescale/timescaledb:2.32.1-pg17
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-beacon}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-beacon}
+      POSTGRES_DB: ${POSTGRES_DB:-beacon}
+      TIMESCALEDB_TELEMETRY: "off"
+      # Tune Postgres for the container's limits (below), not the host's, so
+      # benchmark numbers are reproducible on any machine.
+      TS_TUNE_MEMORY: 2GB
+      TS_TUNE_NUM_CPUS: "2"
+    ports:
+      - "127.0.0.1:${BEACON_DB_PORT:-5433}:5432"
+    volumes:
+      - beacon-db:/var/lib/postgresql/data
+    shm_size: 512mb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+    deploy:
+      resources:
+        limits:
+          cpus: "2"
+          memory: 2g
+
+  api:
+    build: .
+    image: beacon-api:local
+    environment:
+      BEACON_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-beacon}:${POSTGRES_PASSWORD:-beacon}@db:5432/${POSTGRES_DB:-beacon}
+      BEACON_LOG_FORMAT: json
+    ports:
+      - "${BEACON_PORT:-8000}:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      resources:
+        limits:
+          cpus: "1"
+          memory: 512m
+
+volumes:
+  beacon-db:
