@@ -15,7 +15,7 @@ from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel, Field
 
 from beacon import __version__
-from beacon.api import health, ingest
+from beacon.api import health, ingest, stats
 from beacon.api.cors import SplitCORSMiddleware
 from beacon.auth import KeyAuthenticator
 from beacon.config import Settings
@@ -80,6 +80,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.add_middleware(SplitCORSMiddleware, read_origins=settings.read_cors_origins)
     app.include_router(health.router)
     app.include_router(ingest.router)
+    app.include_router(stats.router)
 
     def openapi() -> dict[str, Any]:
         if app.openapi_schema is None:
