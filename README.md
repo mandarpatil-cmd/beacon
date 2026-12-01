@@ -94,9 +94,10 @@ curl -s http://localhost:8000/v1/events \
         "url": "https://myblog.example/hello?utm_source=readme"}]}'
 # {"accepted":1,"duplicates":0,"rejected":[],"dropped_bots":0}
 
-# read it back
-curl -s "http://localhost:8000/v1/sites/<SITE_ID>/stats/summary?from=$(date -u +%Y-%m-%d)T00:00:00Z&to=2100-01-01T00:00:00Z" \
+# read it back: today so far (the range snaps outwards to whole UTC days)
+curl -s "http://localhost:8000/v1/sites/<SITE_ID>/stats/summary?from=$(date -u +%Y-%m-%d)T00:00:00Z&to=$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
   -H "Authorization: Bearer <READ_KEY>"
+# {"range":{"from":"…T00:00:00Z","to":"…T00:00:00Z"},"pageviews":1,"visitors":1,"events":{"pageview":1}}
 ```
 
 On PowerShell, use `[guid]::NewGuid()` and `(Get-Date).ToUniversalTime().ToString("s")+"Z"`
