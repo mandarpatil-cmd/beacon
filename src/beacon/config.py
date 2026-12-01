@@ -38,6 +38,10 @@ class Settings(BaseSettings):
         default=timedelta(minutes=5),
         description="Newest event timestamp accepted, relative to now (client clock skew).",
     )
+    write_strategy: Literal["row_by_row", "executemany", "unnest", "copy"] = Field(
+        default="unnest",
+        description="How event batches are written; see docs/adr and BENCHMARKS.md.",
+    )
     trusted_proxies: list[IPvAnyNetwork] = Field(
         default_factory=list,
         description="Proxies whose X-Forwarded-For header is trusted. JSON list of CIDRs.",
