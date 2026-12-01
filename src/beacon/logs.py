@@ -6,6 +6,7 @@ structlog so each line is one JSON object with the same fields. Context bound wi
 """
 
 import logging
+import os
 import sys
 from typing import Literal
 
@@ -26,7 +27,11 @@ def configure_logging(level: str = "INFO", fmt: Literal["json", "console"] = "js
             structlog.processors.JSONRenderer(),
         ]
     else:
-        renderer = [structlog.dev.ConsoleRenderer()]
+        # structlog colours by platform, not by destination (always on Linux), which puts
+        # ANSI escapes into piped or captured output. Colour only a real terminal, and
+        # honour NO_COLOR (https://no-color.org).
+        colors = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+        renderer = [structlog.dev.ConsoleRenderer(colors=colors)]
 
     structlog.configure(
         processors=[*shared, structlog.stdlib.ProcessorFormatter.wrap_for_formatter],

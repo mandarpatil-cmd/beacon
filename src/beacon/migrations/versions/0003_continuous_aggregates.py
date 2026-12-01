@@ -75,12 +75,37 @@ def upgrade() -> None:
         )
 
 
+# Dropping a view while its refresh job is running fails with "tuple concurrently deleted"
+# (seen in the round-trip test on CI). Retry briefly, for that error only, until the
+# in-flight refresh finishes; anything else, or a refresh that never ends, still raises.
+_DROP_WITH_RETRY = """
+DO $$
+BEGIN
+    FOR attempt IN 1..50 LOOP
+        BEGIN
+            DROP MATERIALIZED VIEW {view};
+            RETURN;
+        EXCEPTION WHEN internal_error THEN
+            IF SQLERRM <> 'tuple concurrently deleted' OR attempt = 50 THEN
+                RAISE;
+            END IF;
+            PERFORM pg_sleep(0.2);
+        END;
+    END LOOP;
+END
+$$
+"""
+
+
 def downgrade() -> None:
-    # Remove the policy jobs *before* dropping each view. The scheduler starts refresh jobs
-    # as soon as they are created, and dropping a view while its refresh is running fails
-    # with "tuple concurrently deleted" (seen in the round-trip test).
     views = [f"stats_daily_{d}" for d in reversed(DIMENSIONS)] + ["stats_daily", "stats_hourly"]
+    # The scheduler starts refresh jobs as soon as their policies exist. Remove the policies
+    # in committed transactions first: removed inside this migration's transaction they stay
+    # visible to the scheduler, which can keep starting refreshes until we commit.
+    with op.get_context().autocommit_block():
+        for view in views:
+            op.execute(f"SELECT remove_retention_policy('{view}', if_exists => true)")
+            op.execute(f"SELECT remove_continuous_aggregate_policy('{view}', if_exists => true)")
+    # A refresh that started before its policy was removed may still be running.
     for view in views:
-        op.execute(f"SELECT remove_retention_policy('{view}', if_exists => true)")
-        op.execute(f"SELECT remove_continuous_aggregate_policy('{view}', if_exists => true)")
-        op.execute(f"DROP MATERIALIZED VIEW {view}")
+        op.execute(_DROP_WITH_RETRY.format(view=view))
