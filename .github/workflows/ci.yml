@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: astral-sh/setup-uv@v10
+        with:
+          enable-cache: true
+
+      - name: Install dependencies (exactly as locked)
+        run: uv sync --locked
+
+      # Same tasks as `uv run poe check` locally.
+      - name: Lint
+        run: uv run poe lint
+      - name: Format check
+        run: uv run poe fmt-check
+      - name: Type check
+        run: uv run poe typecheck
+      - name: Tests (integration tests start TimescaleDB via testcontainers)
+        run: uv run poe test
+      - name: Dependency audit
+        run: uv run poe audit
