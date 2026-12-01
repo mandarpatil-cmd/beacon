@@ -1,0 +1,42 @@
+Limit  (cost=2680.32..2680.34 rows=10 width=73) (actual time=2.937..2.939 rows=10 loops=1)
+  Buffers: shared hit=104
+  ->  Sort  (cost=2680.32..2680.82 rows=200 width=73) (actual time=2.937..2.938 rows=10 loops=1)
+        Sort Key: (sum("*SELECT* 1".pageviews)) DESC, "*SELECT* 1".value
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=104
+        ->  HashAggregate  (cost=2673.00..2676.00 rows=200 width=73) (actual time=2.877..2.905 rows=200 loops=1)
+              Group Key: "*SELECT* 1".value
+              Batches: 1  Memory Usage: 96kB
+              Buffers: shared hit=104
+              ->  Append  (cost=0.29..2628.88 rows=5882 width=25) (actual time=0.015..2.029 rows=6000 loops=1)
+                    Buffers: shared hit=104
+                    ->  Subquery Scan on "*SELECT* 1"  (cost=0.29..2599.43 rows=5881 width=25) (actual time=0.015..1.775 rows=6000 loops=1)
+                          Buffers: shared hit=104
+                          ->  Result  (cost=0.29..2540.62 rows=5881 width=49) (actual time=0.015..1.393 rows=6000 loops=1)
+                                Buffers: shared hit=104
+                                ->  Append  (cost=0.29..2481.81 rows=5881 width=25) (actual time=0.015..0.879 rows=6000 loops=1)
+                                      Buffers: shared hit=104
+                                      ->  Index Scan using _hyper_4_112_chunk__materialized_hypertable_4_site_id_day_idx on _hyper_4_112_chunk  (cost=0.29..624.33 rows=1762 width=25) (actual time=0.014..0.189 rows=1800 loops=1)
+                                            Index Cond: ((site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid) AND (day < '2026-12-02 00:00:00+00'::timestamp with time zone) AND (day >= '2026-11-02 00:00:00+00'::timestamp with time zone) AND (day < '2026-12-02 00:00:00+00'::timestamp with time zone))
+                                            Buffers: shared hit=31
+                                      ->  Index Scan using _hyper_4_113_chunk__materialized_hypertable_4_site_id_day_idx on _hyper_4_113_chunk  (cost=0.29..843.23 rows=2010 width=25) (actual time=0.012..0.207 rows=2000 loops=1)
+                                            Index Cond: ((site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid) AND (day < '2026-12-02 00:00:00+00'::timestamp with time zone))
+                                            Buffers: shared hit=34
+                                      ->  Index Scan using _hyper_4_114_chunk__materialized_hypertable_4_site_id_day_idx on _hyper_4_114_chunk  (cost=0.29..827.47 rows=1904 width=25) (actual time=0.011..0.204 rows=2000 loops=1)
+                                            Index Cond: ((site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid) AND (day < '2026-12-02 00:00:00+00'::timestamp with time zone))
+                                            Buffers: shared hit=34
+                                      ->  Index Scan using _hyper_4_115_chunk__materialized_hypertable_4_site_id_day_idx on _hyper_4_115_chunk  (cost=0.29..157.38 rows=205 width=25) (actual time=0.008..0.027 rows=200 loops=1)
+                                            Index Cond: ((site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid) AND (day < '2026-12-02 00:00:00+00'::timestamp with time zone) AND (day >= '2026-11-02 00:00:00+00'::timestamp with time zone) AND (day < '2026-12-02 00:00:00+00'::timestamp with time zone))
+                                            Buffers: shared hit=5
+                    ->  Subquery Scan on "*SELECT* 2"  (cost=0.01..0.04 rows=1 width=48) (actual time=0.007..0.007 rows=0 loops=1)
+                          ->  GroupAggregate  (cost=0.01..0.03 rows=1 width=72) (actual time=0.006..0.007 rows=0 loops=1)
+                                Group Key: (time_bucket('1 day'::interval, ts)), path
+                                ->  Sort  (cost=0.01..0.02 rows=0 width=64) (actual time=0.006..0.006 rows=0 loops=1)
+                                      Sort Key: (time_bucket('1 day'::interval, ts)), path, visitor_id
+                                      Sort Method: quicksort  Memory: 25kB
+                                      ->  Result  (cost=0.00..0.00 rows=0 width=64) (actual time=0.000..0.000 rows=0 loops=1)
+                                            One-Time Filter: false
+Planning:
+  Buffers: shared hit=35
+Planning Time: 0.426 ms
+Execution Time: 3.012 ms

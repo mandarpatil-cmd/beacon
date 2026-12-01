@@ -76,8 +76,114 @@ def write_strategies(data: dict[str, Any]) -> list[str]:
     return lines
 
 
+def http_ingest(data: dict[str, Any]) -> list[str]:
+    limits = data["environment"]["api_container_limits"]
+    lines = [
+        "## HTTP ingest (end to end)",
+        "",
+        f"k6 (`bench/k6/ingest.js`, {data['parameters']['tool']}) inside the compose network: "
+        "constant virtual users sending back-to-back `POST /v1/events` requests (text/plain, "
+        f"one fresh event_id per event). API container: {limits.get('cpus')} CPU, "
+        f"{limits.get('memory')} bytes of memory, one uvicorn process. "
+        "Source: `bench/run_http.py`.",
+        "",
+        *_environment(data["environment"]),
+    ]
+    lines += _table(
+        [
+            "Batch",
+            "Virtual users",
+            "Requests/s",
+            "Events/s",
+            "p50 ms",
+            "p95 ms",
+            "p99 ms",
+            "Errors",
+        ],
+        [
+            [
+                r["batch_size"],
+                r["vus"],
+                f"{r['requests_per_s']:,}",
+                f"{r['events_per_s']:,}",
+                r["latency_ms"]["med"],
+                r["latency_ms"]["p(95)"],
+                r["latency_ms"]["p(99)"],
+                f"{r['error_rate']:.2%}",
+            ]
+            for r in data["results"]
+        ],
+    )
+    return lines
+
+
+def _mb(size: int) -> str:
+    return f"{size / 1024**2:,.0f} MB"
+
+
+def queries(data: dict[str, Any]) -> list[str]:
+    dataset, storage, q = data["dataset"], data["storage"], data["queries"]
+    before, after = storage["before_compression"], storage["after_compression"]
+    results = q["results"]
+    lines = [
+        "## Query latency: raw events vs continuous aggregates",
+        "",
+        f"{dataset['rows']:,} events over {dataset['days']} days across {dataset['sites']} sites "
+        f"({dataset['chunks']} daily chunks), seeded with SQL `generate_series` and skewed "
+        f"traffic ({dataset['skew']}); the busiest site has {dataset['busiest_site_rows']:,} "
+        f"events ({dataset['busiest_site_share']:.1%}). Window: "
+        f"{q['window']}. Median and p95 of {q['measured_runs']} runs after "
+        f"{q['warmup_runs']} warm-up runs. Raw and aggregate queries compute the same thing "
+        "(visitors = sum of daily distinct visitors). Source: `bench/queries.py`; plans in "
+        "`bench/results/explain/`.",
+        "",
+        *_environment(data["environment"]),
+    ]
+    rows = []
+    for query in ("timeseries_30d", "top_paths_30d"):
+        raw, agg = results[f"{query}_raw"], results[f"{query}_aggregate"]
+        rows.append(
+            [
+                query,
+                raw["median_ms"],
+                raw["p95_ms"],
+                agg["median_ms"],
+                agg["p95_ms"],
+                f"{raw['median_ms'] / agg['median_ms']:.1f}x",
+                "yes" if q["raw_and_aggregate_answers_match"][query] else "**no**",
+            ]
+        )
+    lines += _table(
+        ["Query", "Raw median ms", "Raw p95 ms", "Aggregate median ms", "Aggregate p95 ms",
+         "Speed-up (median)", "Same answer"],
+        rows,
+    )  # fmt: skip
+    lines += [
+        "## Storage",
+        "",
+        f"The same dataset, before and after compressing the {storage['chunks_compressed']} "
+        "chunks older than 7 days (what the columnstore policy does). "
+        f"Seeding took {data['timings_s']['seed_s']} s, refreshing all eight aggregates "
+        f"{data['timings_s']['refresh_all_aggregates_s']} s and compressing "
+        f"{data['timings_s']['compress_s']} s.",
+        "",
+    ]
+    parts = ("table_bytes", "index_bytes", "toast_bytes", "total_bytes")
+    lines += _table(
+        ["", "Table", "Indexes", "TOAST", "Total"],
+        [
+            ["Before compression", *(_mb(before[k]) for k in parts)],
+            ["After compression", *(_mb(after[k]) for k in parts)],
+        ],
+    )
+    lines += [f"Total size ratio: **{storage['total_ratio']}x** smaller after compression.", ""]
+    return lines
+
+
 RENDERERS: dict[str, Callable[[dict[str, Any]], list[str]]] = {
     "write_strategies": write_strategies,
+    "http_ingest": http_ingest,
+    "queries": queries,
 }
 
 

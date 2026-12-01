@@ -1,0 +1,94 @@
+{
+  "benchmark": "queries",
+  "environment": {
+    "recorded_at": "2026-12-01T07:57:39+00:00",
+    "git_commit": "8426146a97063338d9619931db41677e5f6f3a69",
+    "machine": {
+      "cpu_model": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics",
+      "logical_cpus_visible": 16,
+      "memory_gb_visible": 7.4,
+      "kernel": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+      "note": "Measured inside Docker; CPU and memory are what the Docker VM exposes."
+    },
+    "runner_cgroup": {
+      "cpu.max": null,
+      "memory.max": null
+    },
+    "database": {
+      "container_limits": {
+        "cpus": "2",
+        "memory": "2g"
+      },
+      "postgres": "17.12",
+      "timescaledb": "2.32.1",
+      "shared_buffers": "512MB",
+      "max_connections": "25",
+      "events_rows_estimate": 0
+    }
+  },
+  "dataset": {
+    "rows": 10000000,
+    "sites": 50,
+    "days": 90,
+    "chunks": 91,
+    "busiest_site_rows": 2715012,
+    "busiest_site_share": 0.272,
+    "skew": "site index = floor(50 * random()^3.0)"
+  },
+  "timings_s": {
+    "seed_s": 525.8,
+    "refresh_all_aggregates_s": 133.6,
+    "compress_s": 21.0
+  },
+  "storage": {
+    "chunks_compressed": 83,
+    "before_compression": {
+      "table_bytes": 1479213056,
+      "index_bytes": 1290141696,
+      "toast_bytes": 753664,
+      "total_bytes": 2770108416
+    },
+    "after_compression": {
+      "table_bytes": 144891904,
+      "index_bytes": 107683840,
+      "toast_bytes": 305905664,
+      "total_bytes": 558481408
+    },
+    "total_ratio": 4.96
+  },
+  "queries": {
+    "window": "the busiest site, last 30 UTC days (23 compressed + 7 uncompressed)",
+    "warmup_runs": 3,
+    "measured_runs": 20,
+    "results": {
+      "timeseries_30d_raw": {
+        "median_ms": 157.27,
+        "p95_ms": 179.85,
+        "rows_returned": 30,
+        "explain": "bench/results/explain/timeseries_30d_raw.txt"
+      },
+      "timeseries_30d_aggregate": {
+        "median_ms": 0.63,
+        "p95_ms": 0.92,
+        "rows_returned": 30,
+        "explain": "bench/results/explain/timeseries_30d_aggregate.txt"
+      },
+      "top_paths_30d_raw": {
+        "median_ms": 1229.74,
+        "p95_ms": 1318.63,
+        "rows_returned": 10,
+        "explain": "bench/results/explain/top_paths_30d_raw.txt"
+      },
+      "top_paths_30d_aggregate": {
+        "median_ms": 2.36,
+        "p95_ms": 3.13,
+        "rows_returned": 10,
+        "explain": "bench/results/explain/top_paths_30d_aggregate.txt"
+      }
+    },
+    "raw_and_aggregate_answers_match": {
+      "timeseries_30d": true,
+      "top_paths_30d": true
+    }
+  }
+}

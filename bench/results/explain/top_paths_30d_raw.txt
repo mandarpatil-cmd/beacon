@@ -1,0 +1,367 @@
+Limit  (cost=149829.86..149829.88 rows=10 width=72) (actual time=1107.960..1107.989 rows=10 loops=1)
+  Buffers: shared hit=24309
+  ->  Sort  (cost=149829.86..149830.36 rows=200 width=72) (actual time=1107.958..1107.986 rows=10 loops=1)
+        Sort Key: (sum((count(*)))) DESC, events.path
+        Sort Method: top-N heapsort  Memory: 25kB
+        Buffers: shared hit=24309
+        ->  GroupAggregate  (cost=84221.77..149825.54 rows=200 width=72) (actual time=813.738..1107.873 rows=200 loops=1)
+              Group Key: events.path
+              Buffers: shared hit=24309
+              ->  GroupAggregate  (cost=84221.77..136242.12 rows=776024 width=32) (actual time=776.231..1107.037 rows=6000 loops=1)
+                    Group Key: events.path, (time_bucket('1 day'::interval, events.ts))
+                    Buffers: shared hit=24309
+                    ->  Result  (cost=84221.77..118781.58 rows=776024 width=24) (actual time=775.292..1029.298 rows=840298 loops=1)
+                          Buffers: shared hit=24309
+                          ->  Merge Append  (cost=84221.77..109081.28 rows=776024 width=24) (actual time=775.290..974.021 rows=840298 loops=1)
+                                Sort Key: events.path, (time_bucket('1 day'::interval, events.ts)), events.visitor_id
+                                Buffers: shared hit=24309
+                                ->  Sort  (cost=5016.79..5088.61 rows=28728 width=24) (actual time=30.771..34.828 rows=28608 loops=1)
+                                      Sort Key: _hyper_1_5_chunk.path, (time_bucket('1 day'::interval, _hyper_1_5_chunk.ts)), _hyper_1_5_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2266kB
+                                      Buffers: shared hit=2179
+                                      ->  Bitmap Heap Scan on _hyper_1_5_chunk  (cost=440.68..2889.45 rows=28728 width=24) (actual time=1.532..9.754 rows=28608 loops=1)
+                                            Recheck Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                            Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1487
+                                            Heap Blocks: exact=1994
+                                            Buffers: shared hit=2179
+                                            ->  Bitmap Index Scan on _hyper_1_5_chunk_ix_events_site_id_ts  (cost=0.00..433.50 rows=30318 width=0) (actual time=1.375..1.375 rows=30095 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=185
+                                ->  Sort  (cost=2111.72..2174.75 rows=25211 width=24) (actual time=24.528..28.712 rows=28469 loops=1)
+                                      Sort Key: _hyper_1_10_chunk.path, (time_bucket('1 day'::interval, _hyper_1_10_chunk.ts)), _hyper_1_10_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2259kB
+                                      Buffers: shared hit=366
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_10_chunk  (cost=9.09..268.55 rows=25211 width=24) (actual time=0.088..3.431 rows=28469 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1490
+                                            Buffers: shared hit=366
+                                            ->  Index Scan using _hyper_1_10_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_10_chunk_compressed  (cost=0.14..16.43 rows=30 width=164) (actual time=0.018..0.032 rows=30 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=6
+                                ->  Sort  (cost=5024.94..5096.78 rows=28736 width=24) (actual time=30.756..34.769 rows=28566 loops=1)
+                                      Sort Key: _hyper_1_14_chunk.path, (time_bucket('1 day'::interval, _hyper_1_14_chunk.ts)), _hyper_1_14_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2263kB
+                                      Buffers: shared hit=2190
+                                      ->  Bitmap Heap Scan on _hyper_1_14_chunk  (cost=445.52..2896.95 rows=28736 width=24) (actual time=1.524..9.397 rows=28566 loops=1)
+                                            Recheck Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                            Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1606
+                                            Heap Blocks: exact=1998
+                                            Buffers: shared hit=2190
+                                            ->  Bitmap Index Scan on _hyper_1_14_chunk_ix_events_site_id_ts  (cost=0.00..438.34 rows=30229 width=0) (actual time=1.370..1.370 rows=30172 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=192
+                                ->  Sort  (cost=2163.90..2228.37 rows=25788 width=24) (actual time=24.639..29.587 rows=28719 loops=1)
+                                      Sort Key: _hyper_1_15_chunk.path, (time_bucket('1 day'::interval, _hyper_1_15_chunk.ts)), _hyper_1_15_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2271kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_15_chunk  (cost=8.99..274.33 rows=25788 width=24) (actual time=0.109..3.407 rows=28719 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1570
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_15_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_15_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.020..0.037 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2202.65..2268.19 rows=26216 width=24) (actual time=24.866..29.012 rows=28704 loops=1)
+                                      Sort Key: _hyper_1_20_chunk.path, (time_bucket('1 day'::interval, _hyper_1_20_chunk.ts)), _hyper_1_20_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2271kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_20_chunk  (cost=9.13..278.61 rows=26216 width=24) (actual time=0.081..3.398 rows=28704 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1532
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_20_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_20_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.012..0.029 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2179.29..2244.18 rows=25957 width=24) (actual time=24.238..28.327 rows=28606 loops=1)
+                                      Sort Key: _hyper_1_21_chunk.path, (time_bucket('1 day'::interval, _hyper_1_21_chunk.ts)), _hyper_1_21_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2265kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_21_chunk  (cost=9.04..276.02 rows=25957 width=24) (actual time=0.076..3.381 rows=28606 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1513
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_21_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_21_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.022..0.039 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=5015.75..5087.32 rows=28630 width=24) (actual time=30.429..34.471 rows=28521 loops=1)
+                                      Sort Key: _hyper_1_24_chunk.path, (time_bucket('1 day'::interval, _hyper_1_24_chunk.ts)), _hyper_1_24_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2262kB
+                                      Buffers: shared hit=2180
+                                      ->  Bitmap Heap Scan on _hyper_1_24_chunk  (cost=443.58..2896.38 rows=28630 width=24) (actual time=1.584..9.224 rows=28521 loops=1)
+                                            Recheck Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                            Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1530
+                                            Heap Blocks: exact=2001
+                                            Buffers: shared hit=2180
+                                            ->  Bitmap Index Scan on _hyper_1_24_chunk_ix_events_site_id_ts  (cost=0.00..436.42 rows=30120 width=0) (actual time=1.426..1.426 rows=30051 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=179
+                                ->  Sort  (cost=5027.44..5099.17 rows=28693 width=24) (actual time=31.316..35.440 rows=28757 loops=1)
+                                      Sort Key: _hyper_1_31_chunk.path, (time_bucket('1 day'::interval, _hyper_1_31_chunk.ts)), _hyper_1_31_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2274kB
+                                      Buffers: shared hit=2189
+                                      ->  Bitmap Heap Scan on _hyper_1_31_chunk  (cost=445.18..2902.95 rows=28693 width=24) (actual time=1.640..9.532 rows=28757 loops=1)
+                                            Recheck Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                            Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1488
+                                            Heap Blocks: exact=2005
+                                            Buffers: shared hit=2189
+                                            ->  Bitmap Index Scan on _hyper_1_31_chunk_ix_events_site_id_ts  (cost=0.00..438.00 rows=30185 width=0) (actual time=1.473..1.473 rows=30245 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=184
+                                ->  Sort  (cost=2147.29..2211.30 rows=25602 width=24) (actual time=26.444..30.526 rows=28798 loops=1)
+                                      Sort Key: _hyper_1_33_chunk.path, (time_bucket('1 day'::interval, _hyper_1_33_chunk.ts)), _hyper_1_33_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2275kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_33_chunk  (cost=8.93..272.47 rows=25602 width=24) (actual time=0.120..3.527 rows=28798 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1514
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_33_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_33_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.033..0.052 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2142.99..2206.87 rows=25554 width=24) (actual time=27.402..31.488 rows=28475 loops=1)
+                                      Sort Key: _hyper_1_35_chunk.path, (time_bucket('1 day'::interval, _hyper_1_35_chunk.ts)), _hyper_1_35_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2259kB
+                                      Buffers: shared hit=367
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_35_chunk  (cost=8.91..271.99 rows=25554 width=24) (actual time=0.148..3.607 rows=28475 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1542
+                                            Buffers: shared hit=367
+                                            ->  Index Scan using _hyper_1_35_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_35_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.030..0.049 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2185.22..2250.27 rows=26021 width=24) (actual time=25.030..29.147 rows=28913 loops=1)
+                                      Sort Key: _hyper_1_40_chunk.path, (time_bucket('1 day'::interval, _hyper_1_40_chunk.ts)), _hyper_1_40_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2281kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_40_chunk  (cost=9.06..276.66 rows=26021 width=24) (actual time=0.120..3.511 rows=28913 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1439
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_40_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_40_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.030..0.048 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2181.55..2246.50 rows=25979 width=24) (actual time=25.341..29.368 rows=28600 loops=1)
+                                      Sort Key: _hyper_1_42_chunk.path, (time_bucket('1 day'::interval, _hyper_1_42_chunk.ts)), _hyper_1_42_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2266kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_42_chunk  (cost=9.05..276.24 rows=25979 width=24) (actual time=0.080..3.556 rows=28600 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1515
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_42_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_42_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.020..0.036 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2138.32..2202.07 rows=25501 width=24) (actual time=26.230..30.355 rows=28605 loops=1)
+                                      Sort Key: _hyper_1_43_chunk.path, (time_bucket('1 day'::interval, _hyper_1_43_chunk.ts)), _hyper_1_43_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2266kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_43_chunk  (cost=8.90..271.46 rows=25501 width=24) (actual time=0.076..3.679 rows=28605 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1549
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_43_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_43_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.017..0.038 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2167.71..2232.28 rows=25825 width=24) (actual time=25.283..29.335 rows=28609 loops=1)
+                                      Sort Key: _hyper_1_45_chunk.path, (time_bucket('1 day'::interval, _hyper_1_45_chunk.ts)), _hyper_1_45_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2267kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_45_chunk  (cost=9.00..274.70 rows=25825 width=24) (actual time=0.091..3.515 rows=28609 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1520
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_45_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_45_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.021..0.038 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2166.65..2231.18 rows=25812 width=24) (actual time=24.675..28.773 rows=28708 loops=1)
+                                      Sort Key: _hyper_1_47_chunk.path, (time_bucket('1 day'::interval, _hyper_1_47_chunk.ts)), _hyper_1_47_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2271kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_47_chunk  (cost=9.00..274.57 rows=25812 width=24) (actual time=0.094..3.446 rows=28708 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1424
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_47_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_47_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.020..0.036 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=5011.05..5082.22 rows=28469 width=24) (actual time=31.356..35.409 rows=28746 loops=1)
+                                      Sort Key: _hyper_1_48_chunk.path, (time_bucket('1 day'::interval, _hyper_1_48_chunk.ts)), _hyper_1_48_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2272kB
+                                      Buffers: shared hit=2194
+                                      ->  Bitmap Heap Scan on _hyper_1_48_chunk  (cost=435.61..2904.75 rows=28469 width=24) (actual time=1.567..10.031 rows=28746 loops=1)
+                                            Recheck Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                            Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1474
+                                            Heap Blocks: exact=2020
+                                            Buffers: shared hit=2194
+                                            ->  Bitmap Index Scan on _hyper_1_48_chunk_ix_events_site_id_ts  (cost=0.00..428.49 rows=29943 width=0) (actual time=1.408..1.408 rows=30220 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=174
+                                ->  Sort  (cost=2161.31..2225.69 rows=25752 width=24) (actual time=24.514..28.533 rows=28481 loops=1)
+                                      Sort Key: _hyper_1_49_chunk.path, (time_bucket('1 day'::interval, _hyper_1_49_chunk.ts)), _hyper_1_49_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2258kB
+                                      Buffers: shared hit=367
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_49_chunk  (cost=8.98..273.97 rows=25752 width=24) (actual time=0.105..3.383 rows=28481 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1522
+                                            Buffers: shared hit=367
+                                            ->  Index Scan using _hyper_1_49_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_49_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.022..0.038 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=5005.80..5077.32 rows=28607 width=24) (actual time=30.688..34.724 rows=28619 loops=1)
+                                      Sort Key: _hyper_1_52_chunk.path, (time_bucket('1 day'::interval, _hyper_1_52_chunk.ts)), _hyper_1_52_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2266kB
+                                      Buffers: shared hit=2182
+                                      ->  Bitmap Heap Scan on _hyper_1_52_chunk  (cost=436.81..2888.30 rows=28607 width=24) (actual time=1.536..9.187 rows=28619 loops=1)
+                                            Recheck Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                            Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1527
+                                            Heap Blocks: exact=2000
+                                            Buffers: shared hit=2182
+                                            ->  Bitmap Index Scan on _hyper_1_52_chunk_ix_events_site_id_ts  (cost=0.00..429.66 rows=30099 width=0) (actual time=1.381..1.381 rows=30146 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=182
+                                ->  Sort  (cost=2178.87..2243.73 rows=25944 width=24) (actual time=25.033..29.136 rows=28774 loops=1)
+                                      Sort Key: _hyper_1_63_chunk.path, (time_bucket('1 day'::interval, _hyper_1_63_chunk.ts)), _hyper_1_63_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2275kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_63_chunk  (cost=9.04..275.89 rows=25944 width=24) (actual time=0.115..3.445 rows=28774 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1539
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_63_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_63_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.020..0.039 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2183.20..2248.18 rows=25991 width=24) (actual time=25.458..29.590 rows=28920 loops=1)
+                                      Sort Key: _hyper_1_72_chunk.path, (time_bucket('1 day'::interval, _hyper_1_72_chunk.ts)), _hyper_1_72_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2283kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_72_chunk  (cost=9.06..276.36 rows=25991 width=24) (actual time=0.075..3.408 rows=28920 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1541
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_72_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_72_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.022..0.039 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2188.29..2253.41 rows=26046 width=24) (actual time=24.762..28.878 rows=28721 loops=1)
+                                      Sort Key: _hyper_1_74_chunk.path, (time_bucket('1 day'::interval, _hyper_1_74_chunk.ts)), _hyper_1_74_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2271kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_74_chunk  (cost=9.07..276.91 rows=26046 width=24) (actual time=0.070..3.330 rows=28721 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1507
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_74_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_74_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.013..0.028 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2143.93..2207.82 rows=25554 width=24) (actual time=24.782..28.917 rows=28815 loops=1)
+                                      Sort Key: _hyper_1_76_chunk.path, (time_bucket('1 day'::interval, _hyper_1_76_chunk.ts)), _hyper_1_76_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2277kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_76_chunk  (cost=8.91..271.99 rows=25554 width=24) (actual time=0.064..3.438 rows=28815 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1550
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_76_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_76_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.014..0.032 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=5030.27..5102.18 rows=28762 width=24) (actual time=30.594..34.681 rows=28801 loops=1)
+                                      Sort Key: _hyper_1_77_chunk.path, (time_bucket('1 day'::interval, _hyper_1_77_chunk.ts)), _hyper_1_77_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2275kB
+                                      Buffers: shared hit=2198
+                                      ->  Bitmap Heap Scan on _hyper_1_77_chunk  (cost=444.53..2900.18 rows=28762 width=24) (actual time=1.537..9.403 rows=28801 loops=1)
+                                            Recheck Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                            Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1499
+                                            Heap Blocks: exact=2002
+                                            Buffers: shared hit=2198
+                                            ->  Bitmap Index Scan on _hyper_1_77_chunk_ix_events_site_id_ts  (cost=0.00..437.34 rows=30243 width=0) (actual time=1.380..1.380 rows=30300 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=196
+                                ->  Sort  (cost=2173.08..2237.76 rows=25874 width=24) (actual time=25.026..29.194 rows=28943 loops=1)
+                                      Sort Key: _hyper_1_79_chunk.path, (time_bucket('1 day'::interval, _hyper_1_79_chunk.ts)), _hyper_1_79_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2283kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_79_chunk  (cost=9.02..275.19 rows=25874 width=24) (actual time=0.094..3.445 rows=28943 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1508
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_79_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_79_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.019..0.035 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2108.54..2171.44 rows=25159 width=24) (actual time=24.038..28.050 rows=28333 loops=1)
+                                      Sort Key: _hyper_1_81_chunk.path, (time_bucket('1 day'::interval, _hyper_1_81_chunk.ts)), _hyper_1_81_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2251kB
+                                      Buffers: shared hit=367
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_81_chunk  (cost=9.07..268.02 rows=25159 width=24) (actual time=0.070..3.335 rows=28333 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1497
+                                            Buffers: shared hit=367
+                                            ->  Index Scan using _hyper_1_81_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_81_chunk_compressed  (cost=0.14..16.43 rows=30 width=164) (actual time=0.011..0.027 rows=30 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=6
+                                ->  Sort  (cost=2173.94..2238.65 rows=25881 width=24) (actual time=24.269..28.288 rows=28617 loops=1)
+                                      Sort Key: _hyper_1_82_chunk.path, (time_bucket('1 day'::interval, _hyper_1_82_chunk.ts)), _hyper_1_82_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2267kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_82_chunk  (cost=9.02..275.26 rows=25881 width=24) (actual time=0.072..3.396 rows=28617 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1538
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_82_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_82_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.014..0.031 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2172.83..2237.50 rows=25867 width=24) (actual time=24.339..28.378 rows=28571 loops=1)
+                                      Sort Key: _hyper_1_83_chunk.path, (time_bucket('1 day'::interval, _hyper_1_83_chunk.ts)), _hyper_1_83_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2264kB
+                                      Buffers: shared hit=379
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_83_chunk  (cost=9.02..275.12 rows=25867 width=24) (actual time=0.080..3.354 rows=28571 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1530
+                                            Buffers: shared hit=379
+                                            ->  Index Scan using _hyper_1_83_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_83_chunk_compressed  (cost=0.14..16.45 rows=31 width=164) (actual time=0.014..0.030 rows=31 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=7
+                                ->  Sort  (cost=2124.43..2187.76 rows=25330 width=24) (actual time=25.006..29.002 rows=28457 loops=1)
+                                      Sort Key: _hyper_1_85_chunk.path, (time_bucket('1 day'::interval, _hyper_1_85_chunk.ts)), _hyper_1_85_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2258kB
+                                      Buffers: shared hit=366
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_85_chunk  (cost=9.13..269.74 rows=25330 width=24) (actual time=0.072..3.403 rows=28457 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1478
+                                            Buffers: shared hit=366
+                                            ->  Index Scan using _hyper_1_85_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_85_chunk_compressed  (cost=0.14..16.43 rows=30 width=164) (actual time=0.013..0.029 rows=30 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=6
+                                ->  Sort  (cost=1597.46..1621.27 rows=9525 width=24) (actual time=9.430..10.747 rows=9480 loops=1)
+                                      Sort Key: _hyper_1_88_chunk.path, (time_bucket('1 day'::interval, _hyper_1_88_chunk.ts)), _hyper_1_88_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 881kB
+                                      Buffers: shared hit=734
+                                      ->  Bitmap Heap Scan on _hyper_1_88_chunk  (cost=154.86..967.98 rows=9525 width=24) (actual time=0.489..3.085 rows=9480 loops=1)
+                                            Recheck Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                            Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 483
+                                            Heap Blocks: exact=663
+                                            Buffers: shared hit=734
+                                            ->  Bitmap Index Scan on _hyper_1_88_chunk_ix_events_site_id_ts  (cost=0.00..152.47 rows=10008 width=0) (actual time=0.435..0.435 rows=9963 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=71
+                                ->  Sort  (cost=2095.80..2158.33 rows=25010 width=24) (actual time=23.998..27.686 rows=28362 loops=1)
+                                      Sort Key: _hyper_1_90_chunk.path, (time_bucket('1 day'::interval, _hyper_1_90_chunk.ts)), _hyper_1_90_chunk.visitor_id
+                                      Sort Method: quicksort  Memory: 2253kB
+                                      Buffers: shared hit=366
+                                      ->  Custom Scan (ColumnarScan) on _hyper_1_90_chunk  (cost=9.02..266.53 rows=25010 width=24) (actual time=0.072..3.114 rows=28362 loops=1)
+                                            Vectorized Filter: (name = 'pageview'::text)
+                                            Rows Removed by Filter: 1525
+                                            Buffers: shared hit=366
+                                            ->  Index Scan using _hyper_1_90_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_90_chunk_compressed  (cost=0.14..16.43 rows=30 width=164) (actual time=0.012..0.028 rows=30 loops=1)
+                                                  Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                                                  Buffers: shared hit=6
+Planning:
+  Buffers: shared hit=272
+Planning Time: 3.314 ms
+Execution Time: 1114.975 ms

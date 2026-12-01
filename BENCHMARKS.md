@@ -30,3 +30,36 @@ One connection; each batch in its own transaction, timed from BEGIN to COMMIT. 3
 | 1000 | unnest | 30 | 96.17 | 114.37 | 10,398 | 8,744 |
 | 1000 | executemany | 30 | 204.64 | 247.99 | 4,887 | 4,032 |
 | 1000 | row_by_row | 30 | 1289.74 | 1832.70 | 775 | 546 |
+
+## HTTP ingest (end to end)
+
+k6 (`bench/k6/ingest.js`, k6 (grafana/k6:2.4.0)) inside the compose network: constant virtual users sending back-to-back `POST /v1/events` requests (text/plain, one fresh event_id per event). API container: 1 CPU, 536870912 bytes of memory, one uvicorn process. Source: `bench/run_http.py`.
+
+*Recorded 2026-12-01T07:54:06+00:00 at commit `8426146a9706` on AMD Ryzen 7 7840HS w/ Radeon 780M Graphics (16 logical CPUs and 7.4 GB visible to Docker). Database container limited to 2 CPUs / 2g; PostgreSQL 17.12, TimescaleDB 2.32.1, shared_buffers 512MB.*
+
+| Batch | Virtual users | Requests/s | Events/s | p50 ms | p95 ms | p99 ms | Errors |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 32 | 381.3 | 381.3 | 79.64 | 163.51 | 234.7 | 0.00% |
+| 100 | 32 | 101.9 | 10,187.6 | 297.16 | 669.08 | 1277.69 | 0.00% |
+
+## Query latency: raw events vs continuous aggregates
+
+10,000,000 events over 90 days across 50 sites (91 daily chunks), seeded with SQL `generate_series` and skewed traffic (site index = floor(50 * random()^3.0)); the busiest site has 2,715,012 events (27.2%). Window: the busiest site, last 30 UTC days (23 compressed + 7 uncompressed). Median and p95 of 20 runs after 3 warm-up runs. Raw and aggregate queries compute the same thing (visitors = sum of daily distinct visitors). Source: `bench/queries.py`; plans in `bench/results/explain/`.
+
+*Recorded 2026-12-01T07:57:39+00:00 at commit `8426146a9706` on AMD Ryzen 7 7840HS w/ Radeon 780M Graphics (16 logical CPUs and 7.4 GB visible to Docker). Database container limited to 2 CPUs / 2g; PostgreSQL 17.12, TimescaleDB 2.32.1, shared_buffers 512MB.*
+
+| Query | Raw median ms | Raw p95 ms | Aggregate median ms | Aggregate p95 ms | Speed-up (median) | Same answer |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| timeseries_30d | 157.27 | 179.85 | 0.63 | 0.92 | 249.6x | yes |
+| top_paths_30d | 1229.74 | 1318.63 | 2.36 | 3.13 | 521.1x | yes |
+
+## Storage
+
+The same dataset, before and after compressing the 83 chunks older than 7 days (what the columnstore policy does). Seeding took 525.8 s, refreshing all eight aggregates 133.6 s and compressing 21.0 s.
+
+|  | Table | Indexes | TOAST | Total |
+| --- | ---: | ---: | ---: | ---: |
+| Before compression | 1,411 MB | 1,230 MB | 1 MB | 2,642 MB |
+| After compression | 138 MB | 103 MB | 292 MB | 533 MB |
+
+Total size ratio: **4.96x** smaller after compression.
