@@ -13,9 +13,11 @@ from fastapi import FastAPI
 
 from beacon import __version__
 from beacon.api import health
+from beacon.auth import KeyAuthenticator
 from beacon.config import Settings
 from beacon.db import Database
 from beacon.logs import configure_logging
+from beacon.ttlcache import TTLCache
 
 log = structlog.get_logger(__name__)
 
@@ -28,6 +30,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         db = Database.from_settings(settings)
         app.state.db = db
+        app.state.authenticator = KeyAuthenticator(
+            db.write,
+            TTLCache(settings.api_key_cache_ttl.total_seconds(), max_entries=10_000),
+        )
         log.info("startup", version=__version__)
         try:
             yield

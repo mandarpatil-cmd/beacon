@@ -1,14 +1,19 @@
 """Test helpers shared by unit and integration tests."""
 
+import uuid
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from typing import Any
 
 import httpx
 from pydantic import SecretStr
+from sqlalchemy.ext.asyncio import AsyncEngine
 
+from beacon import sites
 from beacon.app import create_app
 from beacon.config import Settings
+from beacon.keys import KeyKind
 
 TIMESCALE_IMAGE = "timescale/timescaledb:2.32.1-pg17"
 """Must match compose.yaml (enforced by tests/unit/test_consistency.py)."""
@@ -30,3 +35,24 @@ async def app_client(settings: Settings) -> AsyncIterator[httpx.AsyncClient]:
         transport = httpx.ASGITransport(app=app)
         async with httpx.AsyncClient(transport=transport, base_url="http://beacon.test") as client:
             yield client
+
+
+@dataclass(frozen=True)
+class TestSite:
+    __test__ = False  # not a pytest test class
+
+    id: uuid.UUID
+    domain: str
+    origin: str
+    write_key: str
+    read_key: str
+
+
+async def create_test_site(engine: AsyncEngine, origins: list[str] | None = None) -> TestSite:
+    """A new site with one write and one read key. Unique per call, so tests stay isolated."""
+    domain = f"t{uuid.uuid4().hex[:12]}.example"
+    async with engine.begin() as conn:
+        site = await sites.create_site(conn, "Test site", domain, origins)
+        write = await sites.create_api_key(conn, site.id, KeyKind.WRITE)
+        read = await sites.create_api_key(conn, site.id, KeyKind.READ)
+    return TestSite(site.id, domain, site.allowed_origins[0], write.plaintext, read.plaintext)
