@@ -15,13 +15,16 @@ def test_json_logs_are_one_object_per_line_including_stdlib_loggers(
     structlog.get_logger("beacon.test").info("hello", answer=42)
     logging.getLogger("uvicorn.error").warning("from stdlib")
 
-    lines = [json.loads(line) for line in capsys.readouterr().out.splitlines()]
-    assert lines[0]["event"] == "hello"
-    assert lines[0]["answer"] == 42
-    assert lines[0]["level"] == "info"
-    assert "timestamp" in lines[0]
-    assert lines[1]["event"] == "from stdlib"
-    assert lines[1]["logger"] == "uvicorn.error"
+    # Every line must be JSON. Look ours up by content: logging is global, so an unrelated
+    # warning (e.g. from garbage collection) may legitimately appear in between.
+    lines = {
+        record["event"]: record
+        for record in (json.loads(line) for line in capsys.readouterr().out.splitlines())
+    }
+    assert lines["hello"]["answer"] == 42
+    assert lines["hello"]["level"] == "info"
+    assert "timestamp" in lines["hello"]
+    assert lines["from stdlib"]["logger"] == "uvicorn.error"
 
 
 def test_uvicorn_access_log_is_disabled_because_it_contains_client_ips(
