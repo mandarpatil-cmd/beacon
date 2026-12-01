@@ -1,0 +1,226 @@
+{
+  "benchmark": "write_strategies",
+  "environment": {
+    "recorded_at": "2026-12-01T07:32:42+00:00",
+    "git_commit": "05569eec3b8e27f88d55415bb24744dea279f3d1",
+    "machine": {
+      "cpu_model": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics",
+      "logical_cpus_visible": 16,
+      "memory_gb_visible": 7.4,
+      "kernel": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+      "note": "Measured inside Docker; CPU and memory are what the Docker VM exposes."
+    },
+    "runner_cgroup": {
+      "cpu.max": null,
+      "memory.max": null
+    },
+    "database": {
+      "container_limits": {
+        "cpus": "2",
+        "memory": "2g"
+      },
+      "postgres": "17.12",
+      "timescaledb": "2.32.1",
+      "shared_buffers": "512MB",
+      "max_connections": "25",
+      "events_rows_estimate": 0
+    }
+  },
+  "parameters": {
+    "batch_sizes": [
+      1,
+      10,
+      100,
+      500,
+      1000
+    ],
+    "events_per_cell": 10000,
+    "min_batches_per_cell": 30,
+    "repetitions": 3,
+    "warmup_batches": 3,
+    "transaction_per_batch": true,
+    "connections": 1
+  },
+  "results": [
+    {
+      "strategy": "copy",
+      "batch_size": 1,
+      "batches": 9999,
+      "median_ms": 4.92,
+      "p95_ms": 7.226,
+      "events_per_s_at_median": 203,
+      "events_per_s_at_p95": 138
+    },
+    {
+      "strategy": "copy",
+      "batch_size": 10,
+      "batches": 999,
+      "median_ms": 6.411,
+      "p95_ms": 9.323,
+      "events_per_s_at_median": 1560,
+      "events_per_s_at_p95": 1073
+    },
+    {
+      "strategy": "copy",
+      "batch_size": 100,
+      "batches": 99,
+      "median_ms": 15.035,
+      "p95_ms": 19.661,
+      "events_per_s_at_median": 6651,
+      "events_per_s_at_p95": 5086
+    },
+    {
+      "strategy": "copy",
+      "batch_size": 500,
+      "batches": 30,
+      "median_ms": 48.846,
+      "p95_ms": 68.554,
+      "events_per_s_at_median": 10236,
+      "events_per_s_at_p95": 7294
+    },
+    {
+      "strategy": "copy",
+      "batch_size": 1000,
+      "batches": 30,
+      "median_ms": 93.908,
+      "p95_ms": 107.683,
+      "events_per_s_at_median": 10649,
+      "events_per_s_at_p95": 9286
+    },
+    {
+      "strategy": "executemany",
+      "batch_size": 1,
+      "batches": 9999,
+      "median_ms": 1.576,
+      "p95_ms": 2.423,
+      "events_per_s_at_median": 635,
+      "events_per_s_at_p95": 413
+    },
+    {
+      "strategy": "executemany",
+      "batch_size": 10,
+      "batches": 999,
+      "median_ms": 4.274,
+      "p95_ms": 5.897,
+      "events_per_s_at_median": 2340,
+      "events_per_s_at_p95": 1696
+    },
+    {
+      "strategy": "executemany",
+      "batch_size": 100,
+      "batches": 99,
+      "median_ms": 22.557,
+      "p95_ms": 30.354,
+      "events_per_s_at_median": 4433,
+      "events_per_s_at_p95": 3294
+    },
+    {
+      "strategy": "executemany",
+      "batch_size": 500,
+      "batches": 30,
+      "median_ms": 105.254,
+      "p95_ms": 142.853,
+      "events_per_s_at_median": 4750,
+      "events_per_s_at_p95": 3500
+    },
+    {
+      "strategy": "executemany",
+      "batch_size": 1000,
+      "batches": 30,
+      "median_ms": 204.642,
+      "p95_ms": 247.986,
+      "events_per_s_at_median": 4887,
+      "events_per_s_at_p95": 4032
+    },
+    {
+      "strategy": "row_by_row",
+      "batch_size": 1,
+      "batches": 9999,
+      "median_ms": 1.651,
+      "p95_ms": 2.477,
+      "events_per_s_at_median": 606,
+      "events_per_s_at_p95": 404
+    },
+    {
+      "strategy": "row_by_row",
+      "batch_size": 10,
+      "batches": 999,
+      "median_ms": 13.449,
+      "p95_ms": 18.604,
+      "events_per_s_at_median": 744,
+      "events_per_s_at_p95": 538
+    },
+    {
+      "strategy": "row_by_row",
+      "batch_size": 100,
+      "batches": 99,
+      "median_ms": 132.886,
+      "p95_ms": 212.28,
+      "events_per_s_at_median": 753,
+      "events_per_s_at_p95": 471
+    },
+    {
+      "strategy": "row_by_row",
+      "batch_size": 500,
+      "batches": 30,
+      "median_ms": 660.656,
+      "p95_ms": 738.733,
+      "events_per_s_at_median": 757,
+      "events_per_s_at_p95": 677
+    },
+    {
+      "strategy": "row_by_row",
+      "batch_size": 1000,
+      "batches": 30,
+      "median_ms": 1289.737,
+      "p95_ms": 1832.7,
+      "events_per_s_at_median": 775,
+      "events_per_s_at_p95": 546
+    },
+    {
+      "strategy": "unnest",
+      "batch_size": 1,
+      "batches": 9999,
+      "median_ms": 1.858,
+      "p95_ms": 2.867,
+      "events_per_s_at_median": 538,
+      "events_per_s_at_p95": 349
+    },
+    {
+      "strategy": "unnest",
+      "batch_size": 10,
+      "batches": 999,
+      "median_ms": 3.207,
+      "p95_ms": 4.516,
+      "events_per_s_at_median": 3118,
+      "events_per_s_at_p95": 2214
+    },
+    {
+      "strategy": "unnest",
+      "batch_size": 100,
+      "batches": 99,
+      "median_ms": 12.214,
+      "p95_ms": 15.288,
+      "events_per_s_at_median": 8187,
+      "events_per_s_at_p95": 6541
+    },
+    {
+      "strategy": "unnest",
+      "batch_size": 500,
+      "batches": 30,
+      "median_ms": 48.209,
+      "p95_ms": 72.42,
+      "events_per_s_at_median": 10372,
+      "events_per_s_at_p95": 6904
+    },
+    {
+      "strategy": "unnest",
+      "batch_size": 1000,
+      "batches": 30,
+      "median_ms": 96.17,
+      "p95_ms": 114.369,
+      "events_per_s_at_median": 10398,
+      "events_per_s_at_p95": 8744
+    }
+  ]
+}

@@ -60,7 +60,7 @@ check = ["lint", "fmt-check", "typecheck", "test"]
 [tool.ruff]
 line-length = 100
 target-version = "py313"
-src = ["src", "tests"]
+src = ["src", "tests", "bench"]
 
 [tool.ruff.lint]
 select = [
@@ -84,7 +84,7 @@ select = [
 
 [tool.mypy]
 strict = true
-files = ["src", "tests"]
+files = ["src", "tests", "bench"]
 python_version = "3.13"
 warn_unreachable = true
 plugins = ["pydantic.mypy"]

@@ -21,8 +21,8 @@ services:
       TIMESCALEDB_TELEMETRY: "off"
       # Tune Postgres for the container's limits (below), not the host's, so
       # benchmark numbers are reproducible on any machine.
-      TS_TUNE_MEMORY: 2GB
-      TS_TUNE_NUM_CPUS: "2"
+      TS_TUNE_MEMORY: ${BEACON_DB_MEMORY_TUNE:-2GB}
+      TS_TUNE_NUM_CPUS: ${BEACON_DB_CPUS:-2}
     ports:
       - "127.0.0.1:${BEACON_DB_PORT:-5433}:5432"
     volumes:
@@ -37,8 +37,8 @@ services:
     deploy:
       resources:
         limits:
-          cpus: "2"
-          memory: 2g
+          cpus: ${BEACON_DB_CPUS:-2}
+          memory: ${BEACON_DB_MEMORY:-2g}
 
   # One-off: applies migrations, then exits. The API never changes the schema itself.
   migrate:
@@ -62,6 +62,23 @@ services:
         limits:
           cpus: "1"
           memory: 512m
+
+  # Benchmarks run inside the compose network, like the API does (see BENCHMARKS.md).
+  # The repository is mounted so results land in bench/results/ on the host.
+  bench:
+    <<: *app
+    profiles: ["bench"]
+    working_dir: /work
+    volumes:
+      - ./:/work
+    environment:
+      BEACON_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-beacon}:${POSTGRES_PASSWORD:-beacon}@db:5432/${POSTGRES_DB:-beacon}
+      BENCH_DB_CPUS: ${BEACON_DB_CPUS:-2}
+      BENCH_DB_MEMORY: ${BEACON_DB_MEMORY:-2g}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
 
 volumes:
   beacon-db:

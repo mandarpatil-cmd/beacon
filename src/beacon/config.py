@@ -39,7 +39,7 @@ class Settings(BaseSettings):
         description="Newest event timestamp accepted, relative to now (client clock skew).",
     )
     write_strategy: Literal["row_by_row", "executemany", "unnest", "copy"] = Field(
-        default="unnest",
+        default="unnest",  # chosen by benchmark: docs/adr/0004-write-strategy.md
         description="How event batches are written; see docs/adr and BENCHMARKS.md.",
     )
     trusted_proxies: list[IPvAnyNetwork] = Field(
