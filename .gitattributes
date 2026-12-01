@@ -1,0 +1,7 @@
+# Force LF everywhere. A CRLF in a shell script or Dockerfile breaks it inside
+# a Linux container, and this repo is developed on Windows.
+* text=auto eol=lf
+
+*.png binary
+*.ico binary
+*.woff2 binary
