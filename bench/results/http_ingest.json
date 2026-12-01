@@ -1,0 +1,72 @@
+{
+  "benchmark": "http_ingest",
+  "environment": {
+    "recorded_at": "2026-12-01T07:54:06+00:00",
+    "git_commit": "8426146a97063338d9619931db41677e5f6f3a69",
+    "machine": {
+      "cpu_model": "AMD Ryzen 7 7840HS w/ Radeon 780M Graphics",
+      "logical_cpus_visible": 16,
+      "memory_gb_visible": 7.4,
+      "kernel": "Linux-5.15.167.4-microsoft-standard-WSL2-x86_64-with-glibc2.41",
+      "note": "Measured inside Docker; CPU and memory are what the Docker VM exposes."
+    },
+    "runner_cgroup": {
+      "cpu.max": null,
+      "memory.max": null
+    },
+    "database": {
+      "container_limits": {
+        "cpus": "2",
+        "memory": "2g"
+      },
+      "postgres": "17.12",
+      "timescaledb": "2.32.1",
+      "shared_buffers": "512MB",
+      "max_connections": "25",
+      "events_rows_estimate": 1
+    },
+    "api_container_limits": {
+      "cpus": 1,
+      "memory": "536870912",
+      "uvicorn_processes": 1
+    }
+  },
+  "parameters": {
+    "tool": "k6 (grafana/k6:2.4.0)",
+    "executor": "constant-vus"
+  },
+  "results": [
+    {
+      "batch_size": 1,
+      "vus": 32,
+      "duration_s": 60.0,
+      "requests": 22888,
+      "requests_per_s": 381.3,
+      "events_accepted": 22888,
+      "events_per_s": 381.3,
+      "latency_ms": {
+        "med": 79.64,
+        "p(95)": 163.51,
+        "p(99)": 234.7,
+        "max": 601.3
+      },
+      "error_rate": 0
+    },
+    {
+      "batch_size": 100,
+      "vus": 32,
+      "duration_s": 60.2,
+      "requests": 6136,
+      "requests_per_s": 101.9,
+      "events_accepted": 613600,
+      "events_per_s": 10187.6,
+      "latency_ms": {
+        "med": 297.16,
+        "p(95)": 669.08,
+        "p(99)": 1277.69,
+        "max": 3518.35
+      },
+      "error_rate": 0
+    }
+  ]
+}

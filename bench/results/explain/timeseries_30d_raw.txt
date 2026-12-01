@@ -1,0 +1,294 @@
+Finalize GroupAggregate  (cost=201.79..55758.83 rows=776024 width=16) (actual time=7.015..176.580 rows=30 loops=1)
+  Group Key: (time_bucket('1 day'::interval, events.ts))
+  Buffers: shared hit=228033
+  ->  Custom Scan (ChunkAppend) on events  (cost=201.79..42178.41 rows=776024 width=16) (actual time=3.596..176.543 rows=30 loops=1)
+        Order: time_bucket('1 day'::interval, events.ts)
+        Buffers: shared hit=228033
+        ->  Partial GroupAggregate  (cost=9.02..704.21 rows=25010 width=16) (actual time=3.596..3.598 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_90_chunk.ts)
+              Buffers: shared hit=187
+              ->  Custom Scan (ColumnarScan) on _hyper_1_90_chunk  (cost=9.02..266.53 rows=25010 width=8) (actual time=0.054..2.143 rows=28362 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1525
+                    Buffers: shared hit=187
+                    ->  Index Scan Backward using _hyper_1_90_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_90_chunk_compressed  (cost=0.14..16.43 rows=30 width=100) (actual time=0.011..0.024 rows=30 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=7
+        ->  Partial GroupAggregate  (cost=8.91..719.19 rows=25554 width=16) (actual time=3.415..3.417 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_35_chunk.ts)
+              Buffers: shared hit=188
+              ->  Custom Scan (ColumnarScan) on _hyper_1_35_chunk  (cost=8.91..271.99 rows=25554 width=8) (actual time=0.019..1.945 rows=28475 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1542
+                    Buffers: shared hit=188
+                    ->  Index Scan Backward using _hyper_1_35_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_35_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.009..0.022 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.09..709.74 rows=25211 width=16) (actual time=3.431..3.432 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_10_chunk.ts)
+              Buffers: shared hit=187
+              ->  Custom Scan (ColumnarScan) on _hyper_1_10_chunk  (cost=9.09..268.55 rows=25211 width=8) (actual time=0.039..1.967 rows=28469 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1490
+                    Buffers: shared hit=187
+                    ->  Index Scan Backward using _hyper_1_10_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_10_chunk_compressed  (cost=0.14..16.43 rows=30 width=100) (actual time=0.010..0.025 rows=30 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=7
+        ->  Partial GroupAggregate  (cost=9.02..727.79 rows=25867 width=16) (actual time=3.768..3.770 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_83_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_83_chunk  (cost=9.02..275.12 rows=25867 width=8) (actual time=0.035..2.274 rows=28571 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1530
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_83_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_83_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.014..0.028 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.04..730.27 rows=25957 width=16) (actual time=3.508..3.510 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_21_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_21_chunk  (cost=9.04..276.02 rows=25957 width=8) (actual time=0.041..2.001 rows=28606 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1513
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_21_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_21_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.009..0.019 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.02..727.98 rows=25874 width=16) (actual time=3.658..3.660 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_79_chunk.ts)
+              Buffers: shared hit=206
+              ->  Custom Scan (ColumnarScan) on _hyper_1_79_chunk  (cost=9.02..275.19 rows=25874 width=8) (actual time=0.128..2.127 rows=28943 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1508
+                    Buffers: shared hit=206
+                    ->  Index Scan Backward using _hyper_1_79_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_79_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.011..0.029 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.00..726.29 rows=25812 width=16) (actual time=3.684..3.685 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_47_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_47_chunk  (cost=9.00..274.57 rows=25812 width=8) (actual time=0.043..2.173 rows=28708 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1424
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_47_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_47_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.013..0.025 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=8.93..720.51 rows=25602 width=16) (actual time=3.533..3.534 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_33_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_33_chunk  (cost=8.93..272.47 rows=25602 width=8) (actual time=0.052..2.044 rows=28798 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1514
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_33_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_33_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.022..0.034 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=8.90..717.73 rows=25501 width=16) (actual time=3.520..3.521 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_43_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_43_chunk  (cost=8.90..271.46 rows=25501 width=8) (actual time=0.041..2.009 rows=28605 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1549
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_43_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_43_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.011..0.022 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.07..732.71 rows=26046 width=16) (actual time=3.730..3.731 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_74_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_74_chunk  (cost=9.07..276.91 rows=26046 width=8) (actual time=0.049..2.224 rows=28721 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1507
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_74_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_74_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.018..0.034 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=8.99..725.62 rows=25788 width=16) (actual time=3.641..3.642 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_15_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_15_chunk  (cost=8.99..274.33 rows=25788 width=8) (actual time=0.040..2.036 rows=28719 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1570
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_15_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_15_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.013..0.024 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.13..737.38 rows=26216 width=16) (actual time=3.597..3.599 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_20_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_20_chunk  (cost=9.13..278.61 rows=26216 width=8) (actual time=0.052..2.093 rows=28704 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1532
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_20_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_20_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.012..0.024 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.00..726.64 rows=25825 width=16) (actual time=3.690..3.691 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_45_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_45_chunk  (cost=9.00..274.70 rows=25825 width=8) (actual time=0.038..2.203 rows=28609 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1520
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_45_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_45_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.011..0.025 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.06..732.02 rows=26021 width=16) (actual time=3.537..3.538 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_40_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_40_chunk  (cost=9.06..276.66 rows=26021 width=8) (actual time=0.041..2.033 rows=28913 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1439
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_40_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_40_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.010..0.023 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.05..730.88 rows=25979 width=16) (actual time=3.464..3.465 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_42_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_42_chunk  (cost=9.05..276.24 rows=25979 width=8) (actual time=0.038..1.976 rows=28600 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1515
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_42_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_42_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.011..0.027 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.07..708.30 rows=25159 width=16) (actual time=3.669..3.670 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_81_chunk.ts)
+              Buffers: shared hit=188
+              ->  Custom Scan (ColumnarScan) on _hyper_1_81_chunk  (cost=9.07..268.02 rows=25159 width=8) (actual time=0.039..2.177 rows=28333 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1497
+                    Buffers: shared hit=188
+                    ->  Index Scan Backward using _hyper_1_81_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_81_chunk_compressed  (cost=0.14..16.43 rows=30 width=100) (actual time=0.010..0.024 rows=30 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=7
+        ->  Partial GroupAggregate  (cost=8.91..719.19 rows=25554 width=16) (actual time=3.532..3.533 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_76_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_76_chunk  (cost=8.91..271.99 rows=25554 width=8) (actual time=0.040..2.014 rows=28815 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1550
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_76_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_76_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.010..0.024 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.13..713.01 rows=25330 width=16) (actual time=3.485..3.486 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_85_chunk.ts)
+              Buffers: shared hit=187
+              ->  Custom Scan (ColumnarScan) on _hyper_1_85_chunk  (cost=9.13..269.74 rows=25330 width=8) (actual time=0.045..1.990 rows=28457 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1478
+                    Buffers: shared hit=187
+                    ->  Index Scan Backward using _hyper_1_85_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_85_chunk_compressed  (cost=0.14..16.43 rows=30 width=100) (actual time=0.011..0.031 rows=30 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=7
+        ->  Partial GroupAggregate  (cost=9.02..728.17 rows=25881 width=16) (actual time=3.665..3.667 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_82_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_82_chunk  (cost=9.02..275.26 rows=25881 width=8) (actual time=0.033..2.173 rows=28617 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1538
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_82_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_82_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.009..0.023 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.06..731.20 rows=25991 width=16) (actual time=3.573..3.574 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_72_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_72_chunk  (cost=9.06..276.36 rows=25991 width=8) (actual time=0.042..2.070 rows=28920 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1541
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_72_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_72_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.010..0.024 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=9.04..729.91 rows=25944 width=16) (actual time=3.511..3.512 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_63_chunk.ts)
+              Buffers: shared hit=194
+              ->  Custom Scan (ColumnarScan) on _hyper_1_63_chunk  (cost=9.04..275.89 rows=25944 width=8) (actual time=0.039..2.008 rows=28774 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1539
+                    Buffers: shared hit=194
+                    ->  Index Scan Backward using _hyper_1_63_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_63_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.011..0.026 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=8.98..724.63 rows=25752 width=16) (actual time=3.677..3.678 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_49_chunk.ts)
+              Buffers: shared hit=188
+              ->  Custom Scan (ColumnarScan) on _hyper_1_49_chunk  (cost=8.98..273.97 rows=25752 width=8) (actual time=0.020..2.201 rows=28481 loops=1)
+                    Vectorized Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1522
+                    Buffers: shared hit=188
+                    ->  Index Scan Backward using _hyper_1_49_chunk_compressed_site_id__ts_meta_v2_first_ts___idx on _hyper_1_49_chunk_compressed  (cost=0.14..16.45 rows=31 width=100) (actual time=0.009..0.026 rows=31 loops=1)
+                          Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                          Buffers: shared hit=8
+        ->  Partial GroupAggregate  (cost=0.42..3580.00 rows=28736 width=16) (actual time=13.259..13.260 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_14_chunk.ts)
+              Buffers: shared hit=30541
+              ->  Index Scan Backward using _hyper_1_14_chunk_ix_events_site_id_ts on _hyper_1_14_chunk  (cost=0.42..3077.12 rows=28736 width=8) (actual time=0.019..11.774 rows=28566 loops=1)
+                    Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                    Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1606
+                    Buffers: shared hit=30541
+        ->  Partial GroupAggregate  (cost=0.42..3586.81 rows=28693 width=16) (actual time=13.162..13.162 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_31_chunk.ts)
+              Buffers: shared hit=30595
+              ->  Index Scan Backward using _hyper_1_31_chunk_ix_events_site_id_ts on _hyper_1_31_chunk  (cost=0.42..3084.68 rows=28693 width=8) (actual time=0.019..11.642 rows=28757 loops=1)
+                    Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                    Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1488
+                    Buffers: shared hit=30595
+        ->  Partial GroupAggregate  (cost=0.42..3568.09 rows=28607 width=16) (actual time=13.118..13.118 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_52_chunk.ts)
+              Buffers: shared hit=30495
+              ->  Index Scan Backward using _hyper_1_52_chunk_ix_events_site_id_ts on _hyper_1_52_chunk  (cost=0.42..3067.47 rows=28607 width=8) (actual time=0.022..11.473 rows=28619 loops=1)
+                    Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                    Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1527
+                    Buffers: shared hit=30495
+        ->  Partial GroupAggregate  (cost=0.42..3578.95 rows=28630 width=16) (actual time=13.507..13.507 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_24_chunk.ts)
+              Buffers: shared hit=30394
+              ->  Index Scan Backward using _hyper_1_24_chunk_ix_events_site_id_ts on _hyper_1_24_chunk  (cost=0.42..3077.93 rows=28630 width=8) (actual time=0.021..11.913 rows=28521 loops=1)
+                    Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                    Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1530
+                    Buffers: shared hit=30394
+        ->  Partial GroupAggregate  (cost=0.42..3585.85 rows=28762 width=16) (actual time=13.323..13.323 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_77_chunk.ts)
+              Buffers: shared hit=30677
+              ->  Index Scan Backward using _hyper_1_77_chunk_ix_events_site_id_ts on _hyper_1_77_chunk  (cost=0.42..3082.52 rows=28762 width=8) (actual time=0.028..11.809 rows=28801 loops=1)
+                    Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                    Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1499
+                    Buffers: shared hit=30677
+        ->  Partial GroupAggregate  (cost=0.42..3586.63 rows=28469 width=16) (actual time=13.322..13.323 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_48_chunk.ts)
+              Buffers: shared hit=30555
+              ->  Index Scan Backward using _hyper_1_48_chunk_ix_events_site_id_ts on _hyper_1_48_chunk  (cost=0.42..3088.42 rows=28469 width=8) (actual time=0.022..11.811 rows=28746 loops=1)
+                    Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                    Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1474
+                    Buffers: shared hit=30555
+        ->  Partial GroupAggregate  (cost=0.42..3573.74 rows=28728 width=16) (actual time=13.616..13.617 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_5_chunk.ts)
+              Buffers: shared hit=30449
+              ->  Index Scan Backward using _hyper_1_5_chunk_ix_events_site_id_ts on _hyper_1_5_chunk  (cost=0.42..3071.00 rows=28728 width=8) (actual time=0.026..12.093 rows=28608 loops=1)
+                    Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                    Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 1487
+                    Buffers: shared hit=30449
+        ->  Partial GroupAggregate  (cost=0.41..1194.97 rows=9525 width=16) (actual time=4.286..4.287 rows=1 loops=1)
+              Group Key: time_bucket('1 day'::interval, _hyper_1_88_chunk.ts)
+              Buffers: shared hit=10086
+              ->  Index Scan Backward using _hyper_1_88_chunk_ix_events_site_id_ts on _hyper_1_88_chunk  (cost=0.41..1028.28 rows=9525 width=8) (actual time=0.039..3.794 rows=9480 loops=1)
+                    Index Cond: (site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid)
+                    Filter: (name = 'pageview'::text)
+                    Rows Removed by Filter: 483
+                    Buffers: shared hit=10086
+Planning:
+  Buffers: shared hit=273
+Planning Time: 2.882 ms
+Execution Time: 177.699 ms

@@ -1,0 +1,45 @@
+GroupAggregate  (cost=47.00..47.62 rows=31 width=40) (actual time=0.056..0.065 rows=30 loops=1)
+  Group Key: "*SELECT* 1".bucket
+  Buffers: shared hit=15
+  ->  Sort  (cost=47.00..47.08 rows=31 width=16) (actual time=0.055..0.056 rows=30 loops=1)
+        Sort Key: "*SELECT* 1".bucket
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=15
+        ->  Append  (cost=0.28..46.23 rows=31 width=16) (actual time=0.015..0.049 rows=30 loops=1)
+              Buffers: shared hit=15
+              ->  Subquery Scan on "*SELECT* 1"  (cost=0.28..46.05 rows=30 width=16) (actual time=0.015..0.046 rows=30 loops=1)
+                    Buffers: shared hit=15
+                    ->  Result  (cost=0.28..45.75 rows=30 width=72) (actual time=0.014..0.044 rows=30 loops=1)
+                          Buffers: shared hit=15
+                          ->  Append  (cost=0.28..45.45 rows=30 width=16) (actual time=0.014..0.041 rows=30 loops=1)
+                                Buffers: shared hit=15
+                                ->  Index Scan using _hyper_3_102_chunk__materialized_hypertable_3_site_id_bucket_id on _hyper_3_102_chunk  (cost=0.28..12.26 rows=9 width=16) (actual time=0.014..0.016 rows=9 loops=1)
+                                      Index Cond: ((site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid) AND (bucket < '2026-12-02 00:00:00+00'::timestamp with time zone) AND (bucket >= '2026-11-02 00:00:00+00'::timestamp with time zone) AND (bucket < '2026-12-02 00:00:00+00'::timestamp with time zone))
+                                      Filter: (name = 'pageview'::text)
+                                      Rows Removed by Filter: 18
+                                      Buffers: shared hit=4
+                                ->  Index Scan using _hyper_3_103_chunk__materialized_hypertable_3_site_id_bucket_id on _hyper_3_103_chunk  (cost=0.28..14.43 rows=10 width=16) (actual time=0.006..0.009 rows=10 loops=1)
+                                      Index Cond: ((site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid) AND (bucket < '2026-12-02 00:00:00+00'::timestamp with time zone))
+                                      Filter: (name = 'pageview'::text)
+                                      Rows Removed by Filter: 20
+                                      Buffers: shared hit=4
+                                ->  Index Scan using _hyper_3_104_chunk__materialized_hypertable_3_site_id_bucket_id on _hyper_3_104_chunk  (cost=0.28..14.43 rows=10 width=16) (actual time=0.005..0.008 rows=10 loops=1)
+                                      Index Cond: ((site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid) AND (bucket < '2026-12-02 00:00:00+00'::timestamp with time zone))
+                                      Filter: (name = 'pageview'::text)
+                                      Rows Removed by Filter: 20
+                                      Buffers: shared hit=4
+                                ->  Index Scan using _hyper_3_105_chunk__materialized_hypertable_3_site_id_bucket_id on _hyper_3_105_chunk  (cost=0.28..4.17 rows=1 width=16) (actual time=0.005..0.006 rows=1 loops=1)
+                                      Index Cond: ((site_id = '0c336faf-1ede-45d2-b495-fe82e14e71e0'::uuid) AND (bucket < '2026-12-02 00:00:00+00'::timestamp with time zone) AND (bucket >= '2026-11-02 00:00:00+00'::timestamp with time zone) AND (bucket < '2026-12-02 00:00:00+00'::timestamp with time zone))
+                                      Filter: (name = 'pageview'::text)
+                                      Rows Removed by Filter: 2
+                                      Buffers: shared hit=3
+              ->  Subquery Scan on "*SELECT* 2"  (cost=0.00..0.02 rows=1 width=16) (actual time=0.001..0.001 rows=0 loops=1)
+                    ->  HashAggregate  (cost=0.00..0.01 rows=1 width=72) (actual time=0.000..0.001 rows=0 loops=1)
+                          Group Key: time_bucket('1 day'::interval, ts)
+                          Batches: 1  Memory Usage: 24kB
+                          ->  Result  (cost=0.00..0.00 rows=0 width=56) (actual time=0.000..0.000 rows=0 loops=1)
+                                One-Time Filter: false
+Planning:
+  Buffers: shared hit=35
+Planning Time: 0.367 ms
+Execution Time: 0.118 ms

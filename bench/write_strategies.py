@@ -144,6 +144,7 @@ async def main() -> None:
         )
         + "\n",
         encoding="utf-8",
+        newline="\n",  # LF on every OS (.gitattributes)
     )
     print(f"wrote {RESULTS}")
 
