@@ -8,8 +8,10 @@ Two pools, sized independently:
 
 Connection math: every API replica opens at most `write_pool_size + read_pool_size`
 connections (`max_overflow=0`, so the limit is hard). Keep
-`replicas * (write + read) + migrations + CLI` below Postgres's `max_connections` (100 by
-default).
+`replicas * (write + read) + migrate + CLI + superuser reserve (3)` below Postgres's
+`max_connections`. In the compose setup `timescaledb-tune` sizes `max_connections` to the
+container's 2 GB limit, which gives 25, not Postgres's usual 100. Hence 5 + 5 per replica:
+two replicas (20) still leave room for a migration and a CLI session.
 
 We use SQLAlchemy Core (not the ORM): analytics is set-based SQL, so an identity map and
 unit-of-work would add overhead without adding value.

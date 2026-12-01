@@ -24,8 +24,8 @@ class Settings(BaseSettings):
     database_url: SecretStr = Field(
         description="SQLAlchemy URL using the asyncpg driver: postgresql+asyncpg://user:pw@host/db",
     )
-    write_pool_size: int = Field(default=10, ge=1, le=100)
-    read_pool_size: int = Field(default=10, ge=1, le=100)
+    write_pool_size: int = Field(default=5, ge=1, le=100)
+    read_pool_size: int = Field(default=5, ge=1, le=100)
     write_statement_timeout: timedelta = Field(default=timedelta(seconds=10), gt=timedelta(0))
     read_statement_timeout: timedelta = Field(default=timedelta(seconds=5), gt=timedelta(0))
 

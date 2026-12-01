@@ -40,6 +40,8 @@ RUN groupadd --system beacon && useradd --system --gid beacon --no-create-home b
 
 WORKDIR /app
 COPY --from=builder /app/.venv /app/.venv
+# Lets the same image run `alembic upgrade head` (the compose `migrate` service).
+COPY alembic.ini ./
 
 ENV PATH="/app/.venv/bin:${PATH}" \
     PYTHONUNBUFFERED=1 \
