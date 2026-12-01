@@ -65,5 +65,8 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # Dropping a hypertable also removes its chunks and its policy jobs.
+    # Remove the jobs first so none of them can be running against the table as it is
+    # dropped (dropping also removes chunks and any remaining jobs).
+    op.execute("SELECT remove_retention_policy('events', if_exists => true)")
+    op.execute("CALL remove_columnstore_policy('events', if_exists => true)")
     op.execute("DROP TABLE events")
