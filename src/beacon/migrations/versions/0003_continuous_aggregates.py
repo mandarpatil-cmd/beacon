@@ -76,8 +76,11 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # Dropping a continuous aggregate also removes its refresh and retention jobs.
-    for dimension in reversed(DIMENSIONS):
-        op.execute(f"DROP MATERIALIZED VIEW stats_daily_{dimension}")
-    op.execute("DROP MATERIALIZED VIEW stats_daily")
-    op.execute("DROP MATERIALIZED VIEW stats_hourly")
+    # Remove the policy jobs *before* dropping each view. The scheduler starts refresh jobs
+    # as soon as they are created, and dropping a view while its refresh is running fails
+    # with "tuple concurrently deleted" (seen in the round-trip test).
+    views = [f"stats_daily_{d}" for d in reversed(DIMENSIONS)] + ["stats_daily", "stats_hourly"]
+    for view in views:
+        op.execute(f"SELECT remove_retention_policy('{view}', if_exists => true)")
+        op.execute(f"SELECT remove_continuous_aggregate_policy('{view}', if_exists => true)")
+        op.execute(f"DROP MATERIALIZED VIEW {view}")
