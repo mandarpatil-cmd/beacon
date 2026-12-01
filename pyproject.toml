@@ -9,6 +9,7 @@ authors = [
 ]
 requires-python = ">=3.13"
 dependencies = [
+    "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.165.0",
     "pydantic>=2.14.4",
@@ -71,7 +72,9 @@ select = [
 
 [tool.ruff.lint.per-file-ignores]
 # assert is the point of a test; hard-coded test secrets are fixtures, not secrets.
-"tests/**" = ["S101", "S105", "S106"]
+"tests/**" = ["S101", "S105", "S106", "S608"]
+# Migrations build SQL from their own constants (view names, dimensions), never from input.
+"src/beacon/migrations/versions/**" = ["S608"]
 
 [tool.mypy]
 strict = true
@@ -92,7 +95,7 @@ asyncio_default_fixture_loop_scope = "session"
 asyncio_default_test_loop_scope = "session"
 addopts = [
     "--strict-markers",
-    "--cov=beacon",
+    "--cov",
     "--cov-report=term-missing",
     "--cov-fail-under=90",
 ]
@@ -102,7 +105,10 @@ markers = [
 
 [tool.coverage.run]
 branch = true
-source = ["beacon"]
+source = ["src/beacon"]  # by path: Alembic loads env.py and migrations outside the package namespace
+# SQLAlchemy's asyncio layer switches greenlets; without this, code that runs after a
+# database call (and Alembic's env.py, which runs inside run_sync) is silently untraced.
+concurrency = ["thread", "greenlet"]
 
 [tool.coverage.report]
 exclude_also = [
