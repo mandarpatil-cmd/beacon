@@ -15,8 +15,10 @@ from fastapi.openapi.utils import get_openapi
 from pydantic import BaseModel, Field
 
 from beacon import __version__
-from beacon.api import health, ingest, stats
+from beacon.api import health, ingest, ops, stats
 from beacon.api.cors import SplitCORSMiddleware
+from beacon.api.errors import register_error_handlers
+from beacon.api.middleware import RequestContextMiddleware
 from beacon.auth import KeyAuthenticator
 from beacon.config import Settings
 from beacon.db import Database
@@ -77,8 +79,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
+    # Added last = outermost: every response, CORS preflights included, gets a request ID.
     app.add_middleware(SplitCORSMiddleware, read_origins=settings.read_cors_origins)
+    app.add_middleware(RequestContextMiddleware)
+    register_error_handlers(app)
     app.include_router(health.router)
+    app.include_router(ops.router)
     app.include_router(ingest.router)
     app.include_router(stats.router)
 

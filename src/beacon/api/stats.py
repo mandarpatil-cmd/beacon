@@ -39,8 +39,13 @@ To = Annotated[AwareDatetime, Query(alias="to", description="ISO 8601 with a tim
 
 
 async def read_connection(
+    _: ReadAccess,
     db: Annotated[Database, Depends(get_db)],
 ) -> AsyncIterator[AsyncConnection]:
+    """Depends on authentication on purpose: FastAPI resolves every dependency even after
+    another one fails validation, so without this an invalid or unauthenticated request
+    would still take a connection from the read pool. (Auth runs once per request: FastAPI
+    caches dependency results.)"""
     async with db.read.connect() as conn:
         yield conn
 

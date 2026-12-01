@@ -12,6 +12,7 @@ dependencies = [
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
     "fastapi>=0.165.0",
+    "prometheus-client>=0.26.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "sqlalchemy[asyncio]>=2.1.9",
@@ -54,8 +55,15 @@ fmt = "ruff format"
 fmt-check = "ruff format --check"
 typecheck = "mypy"
 test = "pytest"
-audit = "pip-audit --strict --progress-spinner off"
-check = ["lint", "fmt-check", "typecheck", "test"]
+test-js = "node --test tests/js/tracker.test.mjs"
+check = ["lint", "fmt-check", "typecheck", "test", "test-js"]
+
+# Audit exactly what is locked (pinned + hashed), not whatever happens to be installed.
+[tool.poe.tasks.audit]
+sequence = [
+    { cmd = "uv export --frozen --all-groups --no-emit-project --format requirements.txt --output-file .audit-requirements.txt --quiet" },
+    { cmd = "pip-audit --strict --progress-spinner off --disable-pip --requirement .audit-requirements.txt" },
+]
 
 [tool.ruff]
 line-length = 100

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Beacon demo site</title>
+  <style>
+    :root { color-scheme: light dark; font-family: system-ui, sans-serif; }
+    body { max-width: 40rem; margin: 3rem auto; padding: 0 1rem; line-height: 1.5; }
+    nav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1.5rem 0; }
+    button { font: inherit; padding: 0.4rem 0.9rem; border-radius: 0.4rem; border: 1px solid #8884; cursor: pointer; }
+    code { background: #8882; padding: 0.1rem 0.3rem; border-radius: 0.25rem; }
+    #status { color: #888; }
+  </style>
+</head>
+<body>
+  <h1>Beacon demo site</h1>
+  <p>This page loads <code>beacon.js</code> like any website would. Every navigation below
+     is a single-page-app route change (<code>history.pushState</code>), and the button
+     sends a custom event. Open your browser's network tab to see each request to
+     <code>/v1/events</code>.</p>
+  <p>Current page: <strong id="page"></strong></p>
+  <nav>
+    <button data-path="/">Home</button>
+    <button data-path="/pricing">Pricing</button>
+    <button data-path="/blog/launch">Blog post</button>
+    <button data-path="/docs">Docs</button>
+    <button id="signup">Send a "signup" event</button>
+  </nav>
+  <p id="status"></p>
+  <script>
+    // The key and API URL come from the URL fragment (#key=...&api=...), so the page
+    // needs no editing. The fragment is never sent to any server.
+    const params = new URLSearchParams(location.hash.slice(1));
+    const key = params.get("key");
+    const api = params.get("api") || "http://localhost:8000";
+    const status = document.getElementById("status");
+    const show = () => (document.getElementById("page").textContent = location.pathname);
+    if (!key) {
+      status.textContent = "Add #key=<write key> to the URL to start sending events.";
+    } else {
+      const script = document.createElement("script");
+      script.src = api + "/beacon.js";
+      script.dataset.key = key;
+      script.dataset.api = api;
+      document.head.appendChild(script);
+      status.textContent = "Tracking with " + key.slice(0, 18) + "… via " + api;
+    }
+    document.querySelectorAll("[data-path]").forEach((button) =>
+      button.addEventListener("click", () => {
+        history.pushState({}, "", button.dataset.path + location.hash);
+        show();
+      }),
+    );
+    addEventListener("popstate", show);
+    document.getElementById("signup").addEventListener("click", () => window.beacon && window.beacon("signup"));
+    show();
+  </script>
+</body>
+</html>

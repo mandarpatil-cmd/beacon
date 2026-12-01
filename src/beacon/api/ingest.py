@@ -3,6 +3,7 @@
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi.exceptions import RequestValidationError
 from pydantic import ValidationError
 
 from beacon.api.deps import get_authenticator, get_settings
@@ -18,6 +19,7 @@ from beacon.ingest.models import (
 )
 from beacon.ingest.service import IngestService
 from beacon.keys import KeyKind
+from beacon.metrics import INGESTED_EVENTS
 from beacon.sites import normalize_origin
 
 router = APIRouter(prefix="/v1", tags=["ingest"])
@@ -85,9 +87,7 @@ async def ingest_events(
             raise HTTPException(
                 status.HTTP_400_BAD_REQUEST, "The body is not valid JSON."
             ) from None
-        raise HTTPException(
-            status.HTTP_422_UNPROCESSABLE_CONTENT, exc.errors(include_url=False)
-        ) from None
+        raise RequestValidationError(exc.errors(include_url=False)) from None
 
     plaintext = envelope.key or key
     principal = await authenticator.authenticate(plaintext, KeyKind.WRITE) if plaintext else None
@@ -114,6 +114,10 @@ async def ingest_events(
     result = await service.ingest(
         principal.site_id, envelope.events, ip, request.headers.get("user-agent", "")
     )
+    INGESTED_EVENTS.labels("accepted").inc(result.accepted)
+    INGESTED_EVENTS.labels("duplicate").inc(result.duplicates)
+    INGESTED_EVENTS.labels("rejected").inc(len(result.rejected))
+    INGESTED_EVENTS.labels("bot").inc(result.dropped_bots)
     return IngestResponse(
         accepted=result.accepted,
         duplicates=result.duplicates,
