@@ -17,6 +17,7 @@ from beacon import sites
 from beacon.config import Settings
 from beacon.db import Database
 from beacon.keys import KeyKind
+from beacon.sites import normalize_origin
 
 app = typer.Typer(help="Beacon: self-hosted, cookieless web analytics.", no_args_is_help=True)
 site_app = typer.Typer(help="Create and list sites.", no_args_is_help=True)
@@ -115,3 +116,27 @@ def key_revoke(
     if not _run(lambda conn: sites.revoke_api_key(conn, prefix)):
         raise _fail(f"No active key with prefix {prefix!r}.")
     typer.echo(f"Revoked {prefix}…")
+
+
+@app.command("demo-seed")
+def demo_seed(
+    public_url: Annotated[
+        str, typer.Option(help="Where the dashboard and demo site are served (nginx).")
+    ] = "http://localhost:8080",
+) -> None:
+    """Create a demo site with 30 days of synthetic traffic and print the dashboard link."""
+    from beacon.demo import DemoSite, seed_demo  # lazily: only this command needs it
+
+    async def main() -> DemoSite:
+        settings = Settings()  # values come from BEACON_* environment variables
+        db = Database.from_settings(settings.model_copy(update={"write_pool_size": 1}))
+        try:
+            return await seed_demo(db.write, origin=normalize_origin(public_url))
+        finally:
+            await db.dispose()
+
+    demo = asyncio.run(main())
+    base = public_url.rstrip("/")
+    typer.echo(f"Seeded {demo.events_seeded:,} synthetic events (0 means already seeded).")
+    typer.echo(f"Dashboard: {base}/#site={demo.site_id}&key={demo.read_key}")
+    typer.echo(f"Demo site: {base}/demo/#key={demo.write_key}&api={base}")

@@ -51,6 +51,12 @@ services:
 
   api:
     <<: *app
+    environment:
+      BEACON_DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-beacon}:${POSTGRES_PASSWORD:-beacon}@db:5432/${POSTGRES_DB:-beacon}
+      BEACON_LOG_FORMAT: json
+      # Only the nginx container (fixed address below) may set X-Forwarded-For. Requests to
+      # port 8000 from the host arrive via the network gateway and are not trusted.
+      BEACON_TRUSTED_PROXIES: '["${BEACON_WEB_IP:-10.250.73.10}/32"]'
     ports:
       - "${BEACON_PORT:-8000}:8000"
     depends_on:
@@ -62,6 +68,32 @@ services:
         limits:
           cpus: "1"
           memory: 512m
+
+  # Dashboard + demo site, and a reverse proxy to the API (same origin, no CORS).
+  web:
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    image: beacon-web:local
+    ports:
+      - "${BEACON_WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      default:
+        ipv4_address: ${BEACON_WEB_IP:-10.250.73.10}
+    restart: unless-stopped
+
+  # `--profile demo`: a demo site with 30 days of synthetic traffic; prints the links.
+  seed:
+    <<: *app
+    profiles: ["demo"]
+    command: ["beacon", "demo-seed", "--public-url", "http://localhost:${BEACON_WEB_PORT:-8080}"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: "no"
 
   # Benchmarks run inside the compose network, like the API does (see BENCHMARKS.md).
   # The repository is mounted so results land in bench/results/ on the host.
@@ -79,6 +111,27 @@ services:
       migrate:
         condition: service_completed_successfully
     restart: "no"
+
+  # HTTP load generator for bench/run_http.py.
+  k6:
+    image: grafana/k6:2.4.0
+    profiles: ["bench"]
+    volumes:
+      - ./bench:/bench
+    environment:
+      API_URL: http://api:8000
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: "no"
+
+# A fixed subnet so the API can trust exactly one proxy address (nginx). If it clashes with
+# a network on your machine, set BEACON_NETWORK_SUBNET and BEACON_WEB_IP (inside it).
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${BEACON_NETWORK_SUBNET:-10.250.73.0/24}
 
 volumes:
   beacon-db:
